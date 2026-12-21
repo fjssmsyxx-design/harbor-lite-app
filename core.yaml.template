@@ -1,0 +1,41 @@
+mode: rule
+log-level: warning
+ipv6: false
+external-controller: 127.0.0.1:19090
+dns:
+  enable: true
+  ipv6: false
+  nameserver:
+    - https://dns.google/dns-query
+    - 1.1.1.1
+    - 8.8.8.8
+listeners:
+  - name: in-us
+    type: vless
+    port: 18102
+    listen: 127.0.0.1
+    udp: true
+    allow-insecure: true
+    ws-path: "<WSPATH>"
+    users:
+      - username: u
+        uuid: "<UUID>"
+proxy-providers:
+  us:
+    type: file
+    path: /tmp/lists/us.yaml
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 10
+      timeout: 8000
+      lazy: false
+proxy-groups:
+  - name: HOME-US
+    type: fallback
+    use: [us]
+    url: "http://www.gstatic.com/generate_204"
+    interval: 10
+    lazy: false
+rules:
+  - MATCH,HOME-US
